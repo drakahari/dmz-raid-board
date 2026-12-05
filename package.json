@@ -1,6 +1,6 @@
 {
   "name": "dmz-raid-board",
-  "version": "0.1.12-season1-reloaded.1",
+  "version": "0.1.12-season1-reloaded.2",
   "description": "Offline DMZ item planner and raid checklist",
   "private": true,
   "license": "MIT",
@@ -29,7 +29,7 @@
     "appId": "private.dmz.raidboard",
     "productName": "DMZ Raid Board",
     "directories": {
-      "output": "release/0.1.12-season1-reloaded.1-local"
+      "output": "release/0.1.12-season1-reloaded.2-local"
     },
     "files": [
       "dist/**/*",

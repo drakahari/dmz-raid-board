@@ -8,3 +8,7 @@ Checked December 5, 2026. This is an offline planner, not a live game inventory.
 - **Images**: the new icons are original reference illustrations, not official in-game art. The owner’s screenshot is used for verification only, not bundled. The artwork-free public build does not copy the older optional asset directory. The Windows artwork-inclusive candidate can retain the exact 175 legacy files verified against the published v0.1.11 manifest; no additional third-party art or screenshot was collected. Previous releases are unchanged.
 
 No migration is required from the v4 save format. Export a backup first, extract the full Windows ZIP to its own folder, then import from Settings. Older releases cannot be expected to recognize newly added recipe IDs.
+
+## Artwork hotfix (.2)
+
+The raid checklist now prefers the bundled in-game W.M.D. Manifest image and displays the original fallback when optional game art is absent. Seasonal Contraband also displays its original icon on the physical loot list. Recipes and saves are unchanged.

@@ -25,4 +25,17 @@ export const recipes:Recipe[]=([...catalogData,...fieldUpgradeData.map(row=>({..
 export const materials=sortedNames([...new Set([...materialNames,...recipes.flatMap(row=>Object.keys(row.costs||{}))])]);
 export interface ArtAsset {file:string;rarity:string;verified?:boolean;crop?:FieldBoxCrop;presentation?:'regional-notes-screenshot'|'military-composites-screenshot'|'foreign-intelligence-targets-screenshot'}
 const fieldLootArt=Object.fromEntries(fieldUpgradeData.map(row=>{const image=fieldBoxArtwork['printer:'+row.id];const revised=revisedBoxRecipes[row.id];return [row.name,revised?.image?{file:revised.image,rarity:'unknown',verified:false}:{file:image.file,rarity:'unknown',verified:true,crop:image.crop}];}));
-export const art:Record<string,ArtAsset>={...materialArt,...additionalLootArt,...fieldLootArt,'W.M.D. Manifest':{file:'season-manifest.png',rarity:'unknown',verified:false},'Seasonal Contraband':{file:'season-gift.png',rarity:'rare',verified:false}};
+export const art:Record<string,ArtAsset>={...materialArt,...additionalLootArt,...fieldLootArt};
+
+// Project-created fallbacks are not game art. Never override a bundled, verified game image.
+export const referenceArt:Record<string,ArtAsset>={
+ 'W.M.D. Manifest':{file:'season-manifest.png',rarity:'unknown'},
+ 'Seasonal Contraband':{file:'season-gift.png',rarity:'rare'}
+};
+export function installedLootArt(files:readonly string[]):Record<string,ArtAsset>{
+ const local=new Set(files);
+ return {
+  ...Object.fromEntries(Object.entries(referenceArt).filter(([,asset])=>local.has(asset.file))),
+  ...Object.fromEntries(Object.entries(art).filter(([,asset])=>asset.verified!==false&&local.has(asset.file)))
+ };
+}

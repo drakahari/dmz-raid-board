@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {recipes,art} from '../dist/renderer/catalog.mjs';
+import {recipes,referenceArt,installedLootArt} from '../dist/renderer/catalog.mjs';
 import {getCatalogEntry,filterCatalog} from '../dist/renderer/acquisition.mjs';
 import {chooseRecipe,emptyState,raidTargets,recipeTotals,parseBackup,serialize} from '../dist/renderer/core.mjs';
 import {installedImageFiles} from '../dist/renderer/asset-status.mjs';
@@ -37,10 +37,17 @@ test('FOB and X01 variants keep separate costs',()=>{
  assert.notDeepEqual(getCatalogEntry('printer:survivor-box').routes[0].requirements,getCatalogEntry('printer:fob-survivor-box').routes[0].requirements);
 });
 test('original icons are packaged and credited without treating them as game assets',async()=>{
- for(const file of new Set(['season-manifest.png',...recipes.filter(r=>r.image?.startsWith('season-')).map(r=>r.image),art['Seasonal Contraband'].file])){
+ for(const file of new Set(['season-manifest.png',...recipes.filter(r=>r.image?.startsWith('season-')).map(r=>r.image),referenceArt['Seasonal Contraband'].file])){
   assert(installedImageFiles.includes(file),file);
   const bytes=await readFile('dist/renderer/assets/'+file);
   assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  }
  assert.match(getCatalogEntry('printer:bank-7').imageRights,/Not a game asset/);
+});
+
+test('loot renders existing game art first and uses bundled fallbacks without weakening verification',()=>{
+ assert.equal(installedLootArt(['season-manifest.png','item-w-m-d-manifest.png'])['W.M.D. Manifest'].file,'item-w-m-d-manifest.png');
+ assert.equal(installedLootArt(['season-manifest.png'])['W.M.D. Manifest'].file,'season-manifest.png');
+ assert.equal(installedLootArt(['season-gift.png'])['Seasonal Contraband'].file,'season-gift.png');
+ assert.equal(installedLootArt([])['W.M.D. Manifest'],undefined);
 });

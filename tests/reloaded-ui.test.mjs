@@ -17,7 +17,7 @@ async function launch(){
  page.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url());});
  await page.locator('#planTab').waitFor();
  const runtime=await app.evaluate(({app})=>({version:app.getVersion(),packaged:app.isPackaged,path:app.getPath('userData')}));
- assert.equal(runtime.version,'0.1.12-season1-reloaded.1');
+ assert.equal(runtime.version,'0.1.12-season1-reloaded.2');
  assert.equal(runtime.packaged,!!packaged);
  assert.equal(path.resolve(runtime.path),profile);
  return page;
@@ -37,6 +37,10 @@ try{
  await page.locator('#raidTab').click();
  await expect(page.locator('[data-card="W.M.D. Manifest"]')).toContainText('10 target');
  await expect(page.locator('[data-card="Seasonal Contraband"]')).toContainText('2 target');
+ const manifestArt=page.locator('[data-card="W.M.D. Manifest"] img');
+ await expect(manifestArt).toHaveAttribute('src',packaged?'assets/item-w-m-d-manifest.png':'assets/season-manifest.png');
+ await expect.poll(async()=>manifestArt.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+ await expect(page.locator('[data-card="Seasonal Contraband"] img')).toHaveJSProperty('naturalWidth',128);
  assert.equal(await page.locator('[data-card="DMZ Cash"]').count(),0);
  await page.getByRole('button',{name:'Collect one W.M.D. Manifest',exact:true}).click();
  await page.locator('#libraryTab').click();

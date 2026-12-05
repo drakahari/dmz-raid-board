@@ -1,6 +1,6 @@
 import {themes,normalizeTheme,themeKey,defaultTheme} from './themes.mjs';
 import {buildFlavor,appVersion} from './build-status.mjs';
-import {recipes,categories,materials,art as knownArt,checked,type Recipe,type Category,type ArtAsset} from './catalog.mjs';
+import {recipes,categories,materials,installedLootArt,checked,type Recipe,type Category,type ArtAsset} from './catalog.mjs';
 import {catalogEntries,catalogMaterials,getCatalogEntry,getCatalogRoute,filterCatalog,type CatalogEntry} from './acquisition.mjs';
 import {fieldBoxArtwork,renderFieldBoxCrop} from './field-box-artwork.mjs';
 import {installedImageFiles} from './asset-status.mjs';
@@ -66,7 +66,7 @@ let migratedLegacy=false;
 let migratedVersion=4;
 $('appVersion').textContent='DMZ Raid Board '+appVersion;
 const fmt=(n:number)=>n.toLocaleString();
-const art=Object.fromEntries(Object.entries(knownArt).filter(([,asset])=>asset.verified!==false&&installedImageFiles.includes(asset.file)));
+const art=installedLootArt(installedImageFiles);
 let state:BoardState=emptyState();
 let bulkUndo:Array<{id:string;before:ItemStatus;after:ItemStatus}>|null=null;
 type ViewMode='plan'|'raid'|'library';
