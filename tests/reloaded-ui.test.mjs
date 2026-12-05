@@ -1,0 +1,57 @@
+import {_electron as electron,expect} from '@playwright/test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir} from 'node:fs/promises';
+import path from 'node:path';
+const qa=path.resolve('.qa');
+await mkdir(qa,{recursive:true});
+const profile=await mkdtemp(path.join(qa,'reloaded-'));
+const key='dmz-raid-board-state-v4';
+const packaged=process.env.DMZ_TEST_EXECUTABLE;
+let app;
+const errs=[],network=[];
+async function launch(){
+ app=await electron.launch({executablePath:packaged||undefined,args:[...(packaged?[]:['.']),'--profile-dir',profile],chromiumSandbox:true});
+ const page=await app.firstWindow();
+ page.setDefaultTimeout(15000);
+ page.on('pageerror',e=>errs.push(e.message));
+ page.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url());});
+ await page.locator('#planTab').waitFor();
+ const runtime=await app.evaluate(({app})=>({version:app.getVersion(),packaged:app.isPackaged,path:app.getPath('userData')}));
+ assert.equal(runtime.version,'0.1.12-season1-reloaded.1');
+ assert.equal(runtime.packaged,!!packaged);
+ assert.equal(path.resolve(runtime.path),profile);
+ return page;
+}
+try{
+ let page=await launch();
+ await page.locator('#addUpgrades').click();
+ await page.locator('#search').fill('Bank Upgrade VII');
+ const bank=page.locator('.catalogEntry').filter({has:page.getByRole('heading',{name:'Bank Upgrade VII',exact:true})});
+ await expect(bank).toContainText('10 x W.M.D. Manifest');
+ await expect(bank).toContainText('$500,000');
+ await expect(bank).toContainText('$25,000,000');
+ await expect(bank.locator('img')).toHaveJSProperty('naturalWidth',128);
+ await bank.locator('[data-recipe="bank-7"]').click();
+ await page.locator('#search').fill('Legendary Special');
+ await page.locator('[data-recipe="special-self-revive"]').click();
+ await page.locator('#raidTab').click();
+ await expect(page.locator('[data-card="W.M.D. Manifest"]')).toContainText('10 target');
+ await expect(page.locator('[data-card="Seasonal Contraband"]')).toContainText('2 target');
+ assert.equal(await page.locator('[data-card="DMZ Cash"]').count(),0);
+ await page.getByRole('button',{name:'Collect one W.M.D. Manifest',exact:true}).click();
+ await page.locator('#libraryTab').click();
+ await page.locator('#libraryMoreFilters > summary').click();
+ await page.locator('#librarySeason').selectOption('season-1-reloaded');
+ await page.locator('#librarySearch').fill('Seasonal Contraband');
+ await expect(page.locator('[data-library-entry="item-seasonal-contraband"]')).toBeVisible();
+ await page.locator('[data-artwork-preview="item-seasonal-contraband"]').click();
+ await expect(page.locator('#artworkPreviewImage')).toHaveJSProperty('naturalWidth',128);
+ await expect(page.locator('#artworkPreviewCaption')).toContainText('Not a game asset');
+ const save=await page.evaluate(k=>localStorage.getItem(k),key);
+ await app.close();app=null;page=await launch();
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),save);
+ await page.locator('#raidTab').click();
+ await expect(page.locator('[data-card="W.M.D. Manifest"]')).toContainText('1 picked up / 10 target');
+ assert.deepEqual(errs,[]);assert.deepEqual(network,[]);
+ console.log('PASS: bank result, seasonal plan, artwork, offline operation, and restart persistence');
+}finally{if(app)await app.close();}

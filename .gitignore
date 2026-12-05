@@ -93,3 +93,4 @@ candidate-output/
 # Project-created reference icons; not extracted from the game.
 !branding/reloaded/season-*.png
 !/tests/reloaded.test.mjs
+!/tests/reloaded-ui.test.mjs
