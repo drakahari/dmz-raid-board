@@ -19,6 +19,8 @@ await writeFile('dist/app-icon.png',iconBytes);
 await rm(artwork,{recursive:true,force:true});
 await mkdir(artwork,{recursive:true});
 for(const name of ['index.html','style.css','extras.css','themes.css'])await copyFile('src/renderer/'+name,path.join(renderer,name));
+const originals=(await readdir('branding/reloaded')).filter(name=>/^season-[a-z-]+\.png$/.test(name)).sort();
+for(const name of originals)await copyFile(path.join('branding/reloaded',name),path.join(artwork,name));
 const installed=publicBuild?[]:(await readdir('assets')).filter(name=>/^[a-z0-9-]+\.(png|webp)$/.test(name));
 let manifest;
 try{manifest=JSON.parse(await readFile('assets/private-provenance.json','utf8'));}catch(error){if(artworkRelease)throw Error('Artwork release needs the existing local images and provenance manifest. No images are downloaded.');}
@@ -32,7 +34,7 @@ for(const name of installed){
  await copyFile(path.join('assets',name),path.join(artwork,name));
 }
 if(artworkRelease&&installed.length!==manifest.manifest.length)throw Error('Artwork inventory differs from provenance manifest');
-await writeFile(path.join(renderer,'asset-status.mjs'),'export const installedImageFiles = '+JSON.stringify(installed)+';\n');
+await writeFile(path.join(renderer,'asset-status.mjs'),'export const installedImageFiles = '+JSON.stringify([...originals,...installed])+';\n');
 await writeFile(path.join(renderer,'build-status.mjs'),'export const buildFlavor = '+JSON.stringify(publicBuild?'public':artworkRelease?'artwork':'private')+';\nexport const appVersion = '+JSON.stringify(packageMetadata.version)+';\n');
 await copyFile('THIRD-PARTY-ARTWORK.md','dist/THIRD-PARTY-ARTWORK.md');
 await writeFile('dist/ARTWORK-SOURCES.json',JSON.stringify({mode:publicBuild?'no game art':artworkRelease?'artwork-inclusive prerelease':'private build',notice:'Attribution is not permission or endorsement. Third-party images are excluded from the MIT code license; no downstream artwork rights are granted.',images:sources},null,2)+'\n');

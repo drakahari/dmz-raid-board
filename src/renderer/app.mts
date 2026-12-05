@@ -19,7 +19,7 @@ function openArtworkPreview(entryId:string,trigger:HTMLButtonElement){
  const image=$<HTMLImageElement>('artworkPreviewImage');
  artworkPreviewTrigger=trigger;
  $('artworkPreviewHeading').textContent=entry.name;
- const crop=entry.imageCrop||fieldBoxArtwork[entry.id]?.crop;
+ const crop=entry.image?.startsWith('season-')?undefined:entry.imageCrop||fieldBoxArtwork[entry.id]?.crop;
  const cropPreview=$('artworkPreviewCrop');
  image.alt=entry.imageLabel?entry.name+' - '+entry.imageLabel:entry.name;
  image.hidden=!!crop;
@@ -105,20 +105,20 @@ function costText(recipe:Recipe){if(!recipe.costs)return 'Requirements unconfirm
 function lootEntries(recipe:Recipe){return Object.entries(recipe.costs||recipe.reportedCosts||{}).filter(([name])=>name!=='DMZ Cash');}
 const itemBenefit=(recipe:Recipe)=>recipe.ownerVerification&&recipe.effect&&!/(cash|money|cost|price|discount|purchase|wallet|bank)/i.test(recipe.effect)?recipe.effect:undefined;
 const installedRecipeImage=(recipe:Recipe)=>{
- const file=fieldBoxArtwork['printer:'+recipe.id]?.file||recipe.image;
+ const file=recipe.image?.startsWith('season-')?recipe.image:fieldBoxArtwork['printer:'+recipe.id]?.file||recipe.image;
  return file&&installedImageFiles.includes(file)?file:undefined;
 };
 function recipeArtwork(recipe:Recipe):string {
  const file=installedRecipeImage(recipe);if(!file)return '';
- const field=fieldBoxArtwork['printer:'+recipe.id];
+ const field=file.startsWith('season-')?undefined:fieldBoxArtwork['printer:'+recipe.id];
  return field?renderFieldBoxCrop(field,field.label)+'<span data-field-box-fallback class="fieldBoxFallback" hidden>Image unavailable</span>':'<img src="assets/'+escape(file)+'" alt="'+escape(recipe.name)+'">';
 }
 function recipeThumbnail(recipe:Recipe):string {
  const file=installedRecipeImage(recipe);if(!file)return '';
- return fieldBoxArtwork['printer:'+recipe.id]?'<span class="catalogThumb fieldBoxThumb">'+recipeArtwork(recipe)+'</span>':'<img class="catalogThumb" src="assets/'+escape(file)+'" alt="'+escape(recipe.name)+'">';
+ return !file.startsWith('season-')&&fieldBoxArtwork['printer:'+recipe.id]?'<span class="catalogThumb fieldBoxThumb">'+recipeArtwork(recipe)+'</span>':'<img class="catalogThumb" src="assets/'+escape(file)+'" alt="'+escape(recipe.name)+'">';
 }
 function entryImageMarkup(entry:CatalogEntry,file:string,context:'library'|'raid'):string {
- const crop=entry.imageCrop||fieldBoxArtwork[entry.id]?.crop;
+ const crop=entry.image?.startsWith('season-')?undefined:entry.imageCrop||fieldBoxArtwork[entry.id]?.crop;
  if(crop)return renderFieldBoxCrop({file,crop},entry.imageLabel||entry.name)+'<span data-field-box-fallback class="'+(context==='library'?'libraryArtFallback':'fallback')+'" hidden>Image unavailable</span>';
  return '<img src="assets/'+escape(file)+'" alt="'+escape(entry.imageLabel||entry.name)+'" '+(context==='library'?'data-library-image':'data-game-image="true"')+'><span class="'+(context==='library'?'libraryArtFallback':'fallback')+'" hidden>Image unavailable</span>';
 }
@@ -158,7 +158,7 @@ function renderCatalog(){
   const entries=lootEntries(r);
   const unlock=getCatalogEntry('printer:'+r.id)?.routes[0]?.unlock||r.requires;
   const costs=(entries.length?entries.map(([name,n])=>fmt(n)+' x '+escape(name)).join(' · '):r.costs?'No loot ingredients listed':'No confirmed item requirements')+(!r.costs?' · Requirements unresolved: selection unavailable':'');
-  return `<article class="catalogEntry">${recipeThumbnail(r)}<div class="catalogText"><h3>${escape(r.name)}</h3><p>${costs}</p>${r.costs&&!r.ownerVerification?'<p class="goalConfidence">Community-reported; verify in game.</p>':''}<details class="goalEvidence"><summary>Verification details</summary><p class="status">${!r.costs?'Requirements unresolved':r.ownerVerification?'Owner-verified item requirements':'Community-reported item requirements (not confirmed in game)'} · ${escape(r.checked||checked)}</p><p>${r.costs?'Confirm the current in-game requirements and unlocks before planning.':'This entry remains unavailable until its full requirements are verified.'}</p></details>${r.costConflict?`<p class="libraryUnknown"><strong>Conflicting reports:</strong> ${escape(r.costConflict)}</p>`:''}${itemBenefit(r)?`<p>${escape(itemBenefit(r)!)}</p>`:''}${unlock?`<p>Requires: ${escape(unlock)}</p>`:''}<details><summary>Source</summary><p class="sourceUrl">${(r.sources||[{url:r.source,checked}]).map(s=>escape(s.url)+' · checked '+escape(s.checked)).join('<br>')}</p></details></div>${r.costs?`<div class="catalogControl"><button class="secondary" data-recipe="${escape(r.id)}" aria-label="${selected?'Remove':'Add'} ${escape(r.name)}" aria-pressed="${!!selected}">${selected?'Remove from plan':'+ Add to plan'}</button>${r.category!=='Upgrades'?`<label>${r.category==='Ingredients'?'Planned prints':'Quantity'} <input type="number" min="0" max="99" step="1" value="${selected}" data-quantity="${escape(r.id)}" aria-label="${escape(r.name)} quantity"></label>`:'<span class="micro">FIXED PERMANENT TIER</span>'}</div>`:'<span class="unconfirmed">Requirements unresolved</span>'}</article>`;
+  return `<article class="catalogEntry">${recipeThumbnail(r)}<div class="catalogText"><h3>${escape(r.name)}</h3><p>${costs}</p>${r.costs&&!r.ownerVerification?'<p class="goalConfidence">Community-reported; verify in game.</p>':''}<details class="goalEvidence"><summary>Verification details</summary><p class="status">${!r.costs?'Requirements unresolved':r.ownerVerification?'Owner-verified item requirements':'Community-reported item requirements (not confirmed in game)'} · ${escape(r.checked||checked)}</p><p>${r.costs?'Confirm the current in-game requirements and unlocks before planning.':'This entry remains unavailable until its full requirements are verified.'}</p></details>${r.costConflict?`<p class="libraryUnknown"><strong>Conflicting reports:</strong> ${escape(r.costConflict)}</p>`:''}${r.id==='bank-7'?'<p>Bank cost: $500,000. Capacity after upgrade: $25,000,000.</p>':itemBenefit(r)?`<p>${escape(itemBenefit(r)!)}</p>`:''}${r.season==='season-1-reloaded'||r.image?.startsWith('season-')?`<p>${escape(r.note)}</p>`:''}${unlock?`<p>Requires: ${escape(unlock)}</p>`:''}<details><summary>Source</summary><p class="sourceUrl">${(r.sources||[{url:r.source,checked}]).map(s=>escape(s.url)+' · checked '+escape(s.checked)).join('<br>')}</p></details></div>${r.costs?`<div class="catalogControl"><button class="secondary" data-recipe="${escape(r.id)}" aria-label="${selected?'Remove':'Add'} ${escape(r.name)}" aria-pressed="${!!selected}">${selected?'Remove from plan':'+ Add to plan'}</button>${r.category!=='Upgrades'?`<label>${r.category==='Ingredients'?'Planned prints':'Quantity'} <input type="number" min="0" max="99" step="1" value="${selected}" data-quantity="${escape(r.id)}" aria-label="${escape(r.name)} quantity"></label>`:'<span class="micro">FIXED PERMANENT TIER</span>'}</div>`:'<span class="unconfirmed">Requirements unresolved</span>'}</article>`;
  }).join(''):'<p>No matching recipes in this category.</p>';
  bindFieldBoxFallbacks($('catalogList'));
 }
@@ -195,7 +195,7 @@ function renderLibrary(){
   const status=getItemStatus(state,entry.id);
   const image=entry.image&&installedImageFiles.includes(entry.image)?entry.image:undefined;
   return `<article class="libraryCard librarySimpleCard" data-library-entry="${escape(entry.id)}" data-item-status-current="${status}">
-   <div class="libraryCardHeading"><div class="libraryArt">${image?`<button type="button" class="libraryArtButton" data-artwork-preview="${escape(entry.id)}" aria-label="View image for ${escape(entry.name)}" aria-haspopup="dialog" aria-controls="artworkPreview">${entryImageMarkup(entry,image,'library')}</button>`:'<span class="libraryArtFallback">No verified image</span>'}</div><div><p class="libraryBadges">${escape(entryType(entry))}${entry.season==='season-1'?' <span class="seasonBadge">SEASON 1</span>':''}</p><h3>${escape(entry.name)}</h3><p>${escape(entry.category)}</p></div></div>
+   <div class="libraryCardHeading"><div class="libraryArt">${image?`<button type="button" class="libraryArtButton" data-artwork-preview="${escape(entry.id)}" aria-label="View image for ${escape(entry.name)}" aria-haspopup="dialog" aria-controls="artworkPreview">${entryImageMarkup(entry,image,'library')}</button>`:'<span class="libraryArtFallback">No verified image</span>'}</div><div><p class="libraryBadges">${escape(entryType(entry))}${entry.season==='season-1-reloaded'?' <span class="seasonBadge">SEASON 1 RELOADED</span>':entry.season==='season-1'?' <span class="seasonBadge">SEASON 1</span>':''}</p><h3>${escape(entry.name)}</h3><p>${escape(entry.category)}</p></div></div>
    ${image&&(entry.imageLabel||entry.imageCredit)?`<p class="libraryImageCredit">${entry.imageLabel?'<span>'+escape(entry.imageLabel)+'</span>':''}${entry.imageCredit?'<span>Credit: '+escape(entry.imageCredit)+'</span>':''}</p>`:''}
    <p class="choiceHint">${status==='want'?'On your Raid Checklist':status==='have'?'Marked as already have':'Not on your Raid Checklist'}</p><div class="itemStatusControls" role="group" aria-label="Status for ${escape(entry.name)}">${(['have','want','neither'] as const).map(value=>`<button type="button" class="secondary itemStatusButton ${status===value?'isSelected':''}" data-item-status="${value}" data-status-id="${escape(entry.id)}" aria-pressed="${status===value}">${itemStatusLabels[value]}</button>`).join('')}</div>
    <details class="librarySources"><summary>Evidence &amp; sources</summary><p>${escape(entry.status)} · ${escape(entry.checked)}</p><p>${entry.sources.map(source=>escape(source.url)+' · checked '+escape(source.checked)).join('<br>')}</p></details>
@@ -209,7 +209,7 @@ function initializeLibraryFilters(){
  const options=(id:string,values:string[],labels:Record<string,string>={})=>{$<HTMLSelectElement>(id).innerHTML='<option value="all">All</option>'+values.map(value=>'<option value="'+escape(value)+'">'+escape(labels[value]||value)+'</option>').join('');};
  options('libraryCategory',sortedNames([...new Set(catalogEntries.map(entry=>entry.category))]));
  options('libraryKind',Object.keys(kindLabels),kindLabels);
- options('librarySeason',['season-1','preseason','unknown'],{'season-1':'Season 1','preseason':'Preseason',unknown:'Unknown season'});
+ options('librarySeason',['season-1-reloaded','season-1','preseason','unknown'],{'season-1-reloaded':'Season 1 Reloaded','season-1':'Season 1','preseason':'Preseason',unknown:'Unknown season'});
  options('libraryItemStatus',['have','want','neither'],itemStatusLabels);
  for(const id of ['libraryCategory','libraryKind','librarySeason','libraryItemStatus'])$(id).addEventListener('change',()=>{libraryPage=0;renderLibrary();});
  $('librarySearch').addEventListener('input',()=>{libraryPage=0;renderLibrary();});

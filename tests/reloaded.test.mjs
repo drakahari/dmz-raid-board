@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {recipes,art} from '../dist/renderer/catalog.mjs';
+import {getCatalogEntry,filterCatalog} from '../dist/renderer/acquisition.mjs';
+import {chooseRecipe,emptyState,raidTargets,recipeTotals,parseBackup,serialize} from '../dist/renderer/core.mjs';
+import {installedImageFiles} from '../dist/renderer/asset-status.mjs';
+
+test('Bank VII matches the screenshot, replaces an earlier bank goal, and excludes cash from loot',()=>{
+ const r=recipes.find(r=>r.id==='bank-7');
+ assert.equal(r.ownerVerification.cashRequired,500000);
+ assert.match(r.effect,/25,000,000/);
+ const state=chooseRecipe(chooseRecipe(emptyState(),'bank-6',1),'bank-7',1);
+ assert.deepEqual(state.selected,{'bank-7':1});
+ assert.deepEqual(recipeTotals(state),{'DMZ Cash':500000,'W.M.D. Manifest':10});
+ assert.deepEqual(raidTargets(state),{'W.M.D. Manifest':10});
+ assert.deepEqual(parseBackup(serialize(state)),state);
+ assert.throws(()=>chooseRecipe(state,'bank-8',1),/unconfirmed/);
+});
+test('limited-time recipes stay separate from six standard recipes and aggregate contraband',()=>{
+ const names=['self-revive','revive-pistol','large-backpack','armor-vest','advanced-uav','parachute'];
+ const expected=[2,3,5,5,5,8];let state=emptyState();
+ for(const [i,name] of names.entries()){
+  const r=getCatalogEntry('printer:special-'+name);
+  assert.deepEqual(r.routes[0].requirements,{'Seasonal Contraband':expected[i]});
+  assert.match(r.routes[0].location,/Special/);
+  state=chooseRecipe(state,'special-'+name,1);
+ }
+ assert.equal(raidTargets(state)['Seasonal Contraband'],28);
+ const prior=chooseRecipe(emptyState(),'self-revive-kit',1);
+ assert.equal(raidTargets(prior)['Seasonal Contraband'],undefined);
+ assert(filterCatalog({season:'season-1-reloaded'}).some(e=>e.name==='Seasonal Contraband'));
+});
+test('FOB and X01 variants keep separate costs',()=>{
+ assert.deepEqual(getCatalogEntry('printer:fob-staff-exfil').routes[0].requirements,{Electronics:80,'Printed Circuit Board':6,'Control Units':10});
+ assert.deepEqual(getCatalogEntry('printer:x01-staff-exfil').routes[0].requirements,{CPU:2,'Printed Circuit Board':4,'Control Units':8});
+ assert.notDeepEqual(getCatalogEntry('printer:survivor-box').routes[0].requirements,getCatalogEntry('printer:fob-survivor-box').routes[0].requirements);
+});
+test('original icons are packaged and credited without treating them as game assets',async()=>{
+ for(const file of new Set(['season-manifest.png',...recipes.filter(r=>r.image?.startsWith('season-')).map(r=>r.image),art['Seasonal Contraband'].file])){
+  assert(installedImageFiles.includes(file),file);
+  const bytes=await readFile('dist/renderer/assets/'+file);
+  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ }
+ assert.match(getCatalogEntry('printer:bank-7').imageRights,/Not a game asset/);
+});

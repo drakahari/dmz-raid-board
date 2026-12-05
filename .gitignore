@@ -89,3 +89,7 @@ candidate-output/
 !/tests/field-upgrades-ui.test.mjs
 
 !/tests/simple-flow-ui.test.mjs
+
+# Project-created reference icons; not extracted from the game.
+!branding/reloaded/season-*.png
+!/tests/reloaded.test.mjs

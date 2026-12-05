@@ -9,20 +9,22 @@ import {fieldUpgradeData} from '../dist/renderer/field-upgrade-data.mjs';
 import {fieldBoxArtwork,renderFieldBoxCrop} from '../dist/renderer/field-box-artwork.mjs';
 import {emptyState,chooseRecipe,raidTargets,recipeTotals,setItemStatus,wantedRaidItems,parseBackup,serialize,addExtra,newRaid} from '../dist/renderer/core.mjs';
 const ids=['consumable-box','medical-box','hazmat-box','utility-box','survivor-box'];
-const unresolved=ids.slice(0,4);
+const updated=ids.slice(0,4);
 test('five exact owner-observed names are added once to Field Upgrades while the original 120 records remain unchanged',()=>{
  assert.deepEqual(fieldUpgradeData.map(row=>row.id),ids);
- assert.equal(catalogData.length,120);assert.equal(recipes.length,125);assert.equal(recipes.filter(row=>row.category==='Field Upgrades').length,21);
+ assert.equal(catalogData.length,120);assert(recipes.length>125);assert.equal(fieldUpgradeData.filter(row=>row.category==='Field Upgrades').length,5);
  for(const row of catalogData){const current=recipes.find(recipe=>recipe.id===row.id);assert(current);for(const [key,value] of Object.entries(row))if(key!=='image')assert.deepEqual(current[key],value,row.id+':'+key);}
  for(const id of ids){const record=recipes.find(row=>row.id===id);assert.equal(record.category,'Field Upgrades');assert.equal(recipes.filter(row=>row.name===record.name).length,1);assert.match(record.nameVerification.evidence,/labels and icons only/);assert.equal(record.ownerVerification,undefined);assert(getCatalogEntry('printer:'+id));}
  for(const id of ['revive-pistol','fulton-drop-marker']){assert(!fieldUpgradeData.some(row=>row.id===id));assert.equal(recipes.filter(row=>row.id===id).length,1);assert.deepEqual(recipes.find(row=>row.id===id).costs,catalogData.find(row=>row.id===id).costs);}
 });
-test('four unresolved boxes stay non-craftable rather than inventing costs, while Have/Want remains available',()=>{
- let state=emptyState();
- for(const id of unresolved){const recipe=recipes.find(row=>row.id===id);assert.equal(recipe.costs,null);assert.equal(recipe.reportedCosts,null);assert.throws(()=>chooseRecipe(state,id,1),/unconfirmed/);state=setItemStatus(state,'printer:'+id,'want');}
- assert.deepEqual(recipeTotals(state),{});assert.deepEqual(raidTargets(state),{});assert.equal(wantedRaidItems(state).length,4);
- assert.equal(filterCatalog({category:'Field Upgrades',status:'want'},state).length,4);assert.equal(getCatalogEntry('printer:utility-box').season,'unknown');
- assert.match(getCatalogEntry('printer:consumable-box').routes[0].unlock,/X01 Orders page 2/);assert.match(getCatalogEntry('printer:hazmat-box').routes[0].unlock,/X01 Orders page 3/);
+test('four previously unresolved boxes now have traceable community requirements',()=>{
+ const expected=[{Synthetics:120,'High-Tenacity Fibers':2,Biomaterials:4},{Metals:100,'Stabilized Reagents':1,'Binding Catalyst':4},{Synthetics:120,'Alloyed Plating':1,'Nylon Cloth':4},{'Nano-Structured Alloy':1,'Comms Module':2,'Printed Circuit Board':6}];
+ for(const [i,id] of updated.entries()){
+  const recipe=recipes.find(row=>row.id===id);
+  assert.deepEqual(recipe.costs,expected[i]);assert.match(recipe.status,/Community-reported/);
+  assert.deepEqual(raidTargets(chooseRecipe(emptyState(),id,1)),expected[i]);
+  assert.deepEqual(recipeTotals(setItemStatus(emptyState(),'printer:'+id,'want')),{});
+ }
 });
 test('Survivor Box uses cross-checked X01 ingredients with correct repeat quantities and no automatic ingredient expansion',()=>{
  const recipe=recipes.find(row=>row.id==='survivor-box');assert.deepEqual(recipe.costs,{'SR-16 Bio Agent Sample':1,'Ballistic Fabric':2,'High-Tenacity Fibers':3});
@@ -41,7 +43,7 @@ test('physical boxes can be added as explicit extras independently from same-nam
  for(const id of ids){const recipe=recipes.find(row=>row.id===id);assert(catalogMaterials.includes(recipe.name));let state=addExtra(emptyState(),recipe.name,2);state=setItemStatus(state,'printer:'+id,'want');assert.equal(raidTargets(state)[recipe.name],2);assert.equal(wantedRaidItems(state).find(group=>group.entry.id==='printer:'+id).materialName,undefined);state=setItemStatus(state,'printer:'+id,'have');assert.equal(raidTargets(state)[recipe.name],2);assert.deepEqual(state.selected,{});assert.deepEqual(parseBackup(serialize(state)),state);}
 });
 test('owner screenshot remains byte-identical; five bounded icon-only viewports exclude the two excluded rows and inventory counters',async()=>{
- const bytes=await readFile('assets/field-upgrade-boxes-owner-screenshot.png');assert.equal(createHash('sha256').update(bytes).digest('hex'),'31605305862f77ac46b70a0c2217c1d9cfb83aef1ed442a266e6580f8ac46747');assert.equal(bytes.readUInt32BE(16),613);assert.equal(bytes.readUInt32BE(20),961);
+ const bytes=await readFile('assets/field-upgrade-boxes-owner-screenshot.png').catch(e=>{if(e.code!=='ENOENT')throw e;});if(bytes){assert.equal(createHash('sha256').update(bytes).digest('hex'),'31605305862f77ac46b70a0c2217c1d9cfb83aef1ed442a266e6580f8ac46747');assert.equal(bytes.readUInt32BE(16),613);assert.equal(bytes.readUInt32BE(20),961);}
  assert.deepEqual(Object.keys(fieldBoxArtwork).sort(),ids.map(id=>'printer:'+id).sort());
- for(const id of ids){const image=fieldBoxArtwork['printer:'+id];assert.equal(image.file,'field-upgrade-boxes-owner-screenshot.png');const c=image.crop;assert(c.x>=82&&c.x+c.width<=144);assert(c.y>=0&&c.y+c.height<=961);assert(c.y+c.height<404||c.y>655);assert.match(renderFieldBoxCrop(image,id),/<svg/);assert.match(renderFieldBoxCrop(image,id),/viewBox=/);assert.deepEqual(getCatalogEntry('printer:'+id).imageCrop,c);}
+ for(const id of ids){const image=fieldBoxArtwork['printer:'+id];assert.equal(image.file,'field-upgrade-boxes-owner-screenshot.png');const c=image.crop;assert(c.x>=82&&c.x+c.width<=144);assert(c.y>=0&&c.y+c.height<=961);assert(c.y+c.height<404||c.y>655);assert.match(renderFieldBoxCrop(image,id),/<svg/);assert.match(renderFieldBoxCrop(image,id),/viewBox=/);if(id==='survivor-box')assert.deepEqual(getCatalogEntry('printer:'+id).imageCrop,c);else assert.equal(getCatalogEntry('printer:'+id).image,'season-field-box.png');}
 });

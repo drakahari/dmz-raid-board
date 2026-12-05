@@ -1,3 +1,4 @@
+import {catalogData} from '../dist/renderer/catalog-data.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {recipes,art} from '../dist/renderer/catalog.mjs';import {emptyState,chooseRecipe,raidTargets,addExtra,newRaid,parseBackup,serialize} from '../dist/renderer/core.mjs';
 test('Vendor I owner screenshot requirements are selectable, aggregate CPU and survive backups without treating owned counts as needs',()=>{
@@ -11,8 +12,8 @@ test('four consistent complete item reports are selectable but retain web confid
  let s=chooseRecipe(chooseRecipe(emptyState(),'vendor-1',1),'vendor-2',1);assert.deepEqual(s.selected,{'vendor-2':1});assert.equal(raidTargets(s).CPU,undefined);
 });
 test('all original 120 entries remain selectable after owner evidence settles the two conflicts',()=>{
- const additions=new Set(['consumable-box','medical-box','hazmat-box','utility-box','survivor-box']);
- const original=recipes.filter(r=>!additions.has(r.id));
+ const ids=new Set(catalogData.map(r=>r.id));
+ const original=recipes.filter(r=>ids.has(r.id));
  assert.equal(original.filter(r=>!r.costs).length,0);assert.equal(original.filter(r=>r.costs).length,120);
  for(const id of ['mia-2','mia-3','stash-3','dog-tag-2','epic-printing','uncommon-printing'])assert(recipes.find(r=>r.id===id).ownerVerification,id);
 });

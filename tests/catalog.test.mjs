@@ -26,10 +26,10 @@ test('credited artwork metadata identifies shared/promo references and keeps mis
   assert(getCatalogEntry(id));assert.match(image.file,/^[a-z0-9-]+\.(png|webp)$/);
   assert(image.label&&image.credit&&image.sourcePage.startsWith('https://'));
   assert.match(image.rights,/No affirmative redistribution license/);
-  assert.equal(getCatalogEntry(id).image,image.file);
+  if(id==='item-staff-emergency-exfil-keycard')assert.equal(getCatalogEntry(id).image,'season-keycard.png');else assert.equal(getCatalogEntry(id).image,image.file);
  }
  const missing=catalogEntries.filter(entry=>entry.kind!=='printer-recipe'&&!entry.image);
- assert.equal(missing.length,15);assert(missing.every(entry=>entry.kind==='item'));
+ assert.equal(missing.length,12);assert(missing.every(entry=>entry.kind==='item'));
 });
 
 test('version-2 and version-1 backups migrate without losing existing plan and raid fields',()=>{

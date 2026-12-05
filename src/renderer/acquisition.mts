@@ -2,6 +2,7 @@ import {recipes,materials,type Costs} from './catalog.mjs';
 import {sortedNames} from './ordering.mjs';
 import {acquisitionData,printerUnlockData} from './acquisition-data.mjs';
 import {catalogArtwork} from './artwork-data.mjs';
+import {seasonalLoot,seasonalItemImages} from './reloaded-data.mjs';
 import {fieldBoxArtwork,type FieldBoxCrop} from './field-box-artwork.mjs';
 
 export type CatalogKind='printer-recipe'|'weapon-manual'|'cosmetic-blueprint'|'item';
@@ -16,7 +17,7 @@ export interface AcquisitionRoute {
  sources?:EvidenceSource[];checked?:string;unlockChecked?:string;unlockStatus?:string;
 }
 export interface CatalogEntry {
- id:string;name:string;category:string;kind:CatalogKind;season:'preseason'|'season-1'|'unknown';
+ id:string;name:string;category:string;kind:CatalogKind;season:'preseason'|'season-1'|'season-1-reloaded'|'unknown';
  description:string;blueprintRequirement?:string;image?:string;isLoot?:boolean;routes:AcquisitionRoute[];
  imageLabel?:string;imageCredit?:string;imageSource?:string;imageRights?:string;
  imageCrop?:FieldBoxCrop;
@@ -45,7 +46,9 @@ const printerEntries:CatalogEntry[]=recipes.map(recipe=>{
   location:recipe.printerLocation||'FOB 3D Printer',unlock:overlay?.unlock||recipe.requires,unlockChecked:overlay?.checked,unlockStatus:overlay?.status,requirements:recipe.costs,recipeId:recipe.id,
   outputQuantity:recipe.outputPerCraft||1,note:recipe.category==='Upgrades'?'One permanent tier per family; earlier tiers must already be owned.':undefined}]
 };});
-export const catalogEntries:CatalogEntry[]=[...printerEntries,...acquisitionData].map(entry=>{
+export const catalogEntries:CatalogEntry[]=[...printerEntries,...acquisitionData,seasonalLoot].map(entry=>{
+ const original=seasonalItemImages[entry.id]||entry.image;
+ if(original?.startsWith('season-'))return {...entry,image:original,imageLabel:'Original reference icon (not an in-game image)',imageCredit:'DMZ Raid Board',imageRights:'Original app artwork. Not a game asset.'};
  const image=fieldBoxArtwork[entry.id]||catalogArtwork[entry.id];
  return image?{...entry,image:image.file,imageLabel:image.label,imageCredit:image.credit,imageSource:image.sourcePage,imageRights:image.rights,...('crop' in image?{imageCrop:image.crop}:{})}:entry;
 });
@@ -64,7 +67,7 @@ export function validateCatalogEntries(entries:CatalogEntry[]=catalogEntries):vo
   if(!safeKey(entry.id)||entryIds.has(entry.id))throw new Error('Duplicate or invalid catalog ID: '+entry.id);entryIds.add(entry.id);
   if(!entry.name||!entry.category||!entry.status||!/^\d{4}-\d{2}-\d{2}$/.test(entry.checked)||!entry.sources.length||!entry.sources.every(sourceValid))throw new Error('Invalid catalog evidence: '+entry.id);
   if(entry.isLoot!==undefined&&(typeof entry.isLoot!=='boolean'||entry.isLoot&&!safeKey(entry.name)))throw new Error('Invalid loot target: '+entry.id);
-  if(!['printer-recipe','weapon-manual','cosmetic-blueprint','item'].includes(entry.kind)||!['preseason','season-1','unknown'].includes(entry.season)||!entry.routes.length)throw new Error('Invalid catalog classification: '+entry.id);
+  if(!['printer-recipe','weapon-manual','cosmetic-blueprint','item'].includes(entry.kind)||!['preseason','season-1','season-1-reloaded','unknown'].includes(entry.season)||!entry.routes.length)throw new Error('Invalid catalog classification: '+entry.id);
   const routes=new Set<string>();
   for(const route of entry.routes){
    if(!safeKey(route.id)||routes.has(route.id)||!route.label||!['printer','gunsmith','vendor','loot','reward','battle-pass','store','unknown'].includes(route.method))throw new Error('Invalid acquisition route: '+entry.id);routes.add(route.id);
