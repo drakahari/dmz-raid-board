@@ -8,7 +8,7 @@ test('original 95 crafting recipes plus five field boxes and 25 upgrade tiers re
  const originals=new Set(catalogData.map(r=>r.id));
  assert.equal(recipes.filter(r=>r.category!=='Upgrades').length,112);assert.equal(recipes.filter(r=>r.category==='Upgrades').length,27);
  assert.equal(recipes.length,new Set(recipes.map(r=>r.id)).size);
- assert.equal(recipes.filter(r=>r.costs).length,138);assert.equal(recipes.filter(r=>!r.costs).map(r=>r.id).join(','),'bank-8');
+ assert.equal(recipes.filter(r=>r.costs).length,139);
  for(const category of categories)assert(recipes.some(r=>r.category===category&&r.costs),category);
  const allowed=new Set(materials);
  for(const recipe of recipes){assert(recipe.ownerVerification?recipe.checked===recipe.ownerVerification.date:recipe.sources.some(s=>s.checked===recipe.checked));assert(recipe.sources?.length);assert(recipe.sources.every(s=>s.url.startsWith('https://')&&s.checked));

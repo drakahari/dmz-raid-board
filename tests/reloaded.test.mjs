@@ -15,7 +15,17 @@ test('Bank VII matches the screenshot, replaces an earlier bank goal, and exclud
  assert.deepEqual(recipeTotals(state),{'DMZ Cash':500000,'W.M.D. Manifest':10});
  assert.deepEqual(raidTargets(state),{'W.M.D. Manifest':10});
  assert.deepEqual(parseBackup(serialize(state)),state);
- assert.throws(()=>chooseRecipe(state,'bank-8',1),/unconfirmed/);
+});
+test('Bank VIII replaces Bank VII; tracks both exact screenshot counts and no cash',()=>{
+ const r=recipes.find(r=>r.id==='bank-8');
+ assert.equal(r.ownerVerification.cashRequired,500000);
+ assert.equal(r.ownerVerification.date,'2026-12-10');
+ assert.match(r.effect,/50,000,000/);
+ const state=chooseRecipe(chooseRecipe(emptyState(),'bank-7',1),'bank-8',1);
+ assert.deepEqual(state.selected,{'bank-8':1});
+ assert.deepEqual(recipeTotals(state),{'DMZ Cash':500000,'Foreign Intelligence Targets':10,'Cipher Code Ledger':10});
+ assert.deepEqual(raidTargets(state),{'Foreign Intelligence Targets':10,'Cipher Code Ledger':10});
+ assert.deepEqual(parseBackup(serialize(state)),state);
 });
 test('limited-time recipes stay separate from six standard recipes and aggregate contraband',()=>{
  const names=['self-revive','revive-pistol','large-backpack','armor-vest','advanced-uav','parachute'];
@@ -50,4 +60,9 @@ test('loot renders existing game art first and uses bundled fallbacks without we
  assert.equal(installedLootArt(['season-manifest.png'])['W.M.D. Manifest'].file,'season-manifest.png');
  assert.equal(installedLootArt(['season-gift.png'])['Seasonal Contraband'].file,'season-gift.png');
  assert.equal(installedLootArt([])['W.M.D. Manifest'],undefined);
+ assert.equal(installedLootArt(['season-intelligence.png'])['Foreign Intelligence Targets'].file,'season-intelligence.png');
+ assert.equal(installedLootArt(['season-intelligence.png','owner-foreign-intelligence-targets.png'])['Foreign Intelligence Targets'].file,'owner-foreign-intelligence-targets.png');
+ assert.equal(installedLootArt(['season-cipher-ledger.png'])['Cipher Code Ledger'].file,'season-cipher-ledger.png');
+ assert.equal(installedLootArt(['season-field-box.png'])['Medical Box'].file,'season-field-box.png');
+ assert.ok(installedLootArt(['season-field-box.png','field-upgrade-boxes-owner-screenshot.png'])['Medical Box'].crop);
 });

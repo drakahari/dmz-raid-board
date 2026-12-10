@@ -34,11 +34,13 @@ export const reloadedRecipes:Recipe[]=[
   image:'season-bank.png',season:'season-1-reloaded'
  },
  {
-  id:'bank-8',name:'Bank Upgrade VIII',category:'Upgrades',family:'bank',tier:8,costs:null,
-  source:bankSource,sources:evidence(bankSource),checked,season:'season-1-reloaded',image:'season-bank.png',
-  status:'Community-reported tier; full requirements not verified',
-  note:'Reported to raise the bank cap to $50 million. Complete requirements and cash cost need an in-game check before enabling planning.',
-  requires:'Bank Upgrade VII already owned (reported).'
+  id:'bank-8',name:'Bank Upgrade VIII',category:'Upgrades',family:'bank',tier:8,
+  costs:{'DMZ Cash':500000,'Foreign Intelligence Targets':10,'Cipher Code Ledger':10},
+  source:bankSource,sources:evidence(bankSource),checked:'2026-12-10',season:'season-1-reloaded',image:'season-bank.png',
+  status:'Verified from an in-game screenshot',
+  note:'In-game card: $500,000, 10 Foreign Intelligence Targets and 10 Cipher Code Ledgers. Raises the bank capacity to $50 million. Cash does not appear as a loot checklist item.',
+  requires:'Bank Upgrade VII already owned (reported).',effect:'Raises bank capacity to $50,000,000.',
+  ownerVerification:{date:'2026-12-10',evidence:'Player-provided in-game Bank Upgrade VIII recipe card.',cashRequired:500000,scope:'Required cash, both loot names and quantities, and bank capacity shown on the card.'}
  },
  seasonRecipe('x01-argonaut-armor','Argonaut Armor (X01)','Fire Support',{'Specter Fabric Sample':1,'Alloyed Plating':2,'High-Tenacity Fibers':5},x01,'armor'),
  seasonRecipe('x01-35-plate-vest','3.5-Plate Armor Vest (X01)','Plate Carriers',{'Specter Fabric Sample':1,'Power Regulator':2,'Structural Alloy':5},x01,'armor'),
