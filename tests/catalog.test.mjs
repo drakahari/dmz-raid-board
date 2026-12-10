@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {installedImageFiles} from '../dist/renderer/asset-status.mjs';
 import assert from 'node:assert/strict';
 import {catalogEntries,catalogMaterials,filterCatalog,getCatalogEntry,validateCatalogEntries} from '../dist/renderer/acquisition.mjs';
 import {recipes} from '../dist/renderer/catalog.mjs';
@@ -29,7 +30,8 @@ test('credited artwork metadata identifies shared/promo references and keeps mis
   if(id==='item-staff-emergency-exfil-keycard')assert.equal(getCatalogEntry(id).image,'season-keycard.png');else assert.equal(getCatalogEntry(id).image,image.file);
  }
  const missing=catalogEntries.filter(entry=>entry.kind!=='printer-recipe'&&!entry.image);
- assert.equal(missing.length,12);assert(missing.every(entry=>entry.kind==='item'));
+ const refreshed=installedImageFiles.includes('local-game-ceramic-pup-of-loyalty.webp');
+ assert.equal(missing.length,refreshed?0:12);assert(missing.every(entry=>entry.kind==='item'));
 });
 
 test('version-2 and version-1 backups migrate without losing existing plan and raid fields',()=>{

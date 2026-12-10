@@ -16,3 +16,7 @@ The raid checklist now prefers the bundled in-game W.M.D. Manifest image and dis
 ## Bank VIII and checklist artwork (December 10, 2026)
 - The owner-provided Bank VIII card verifies $500,000 plus 10 Foreign Intelligence Targets and 10 Cipher Code Ledgers, raising the capacity to $50 million. The previous bank-tier prerequisite is not independently verified by this card. Only the two loot items appear in Raid Checklist. No save format change.
 - Cipher Code Ledger and Foreign Intelligence Targets have original reference icons for builds without game art. Existing verified artwork, including Foreign Intelligence Targets and the five field box icon crops, takes precedence on the physical checklist when installed. The Bank VIII screenshot is evidence only and is not bundled.
+
+## Private item artwork refresh (December 10, 2026)
+- The private Windows candidate carries 21 visually checked item references, including Bank VIII's two materials and the blue Military Composites stack. Original image bytes and source URLs are recorded in ARTWORK-SOURCES.json. Public builds without these files preserve their existing fallbacks.
+- The 18 formerly unpictured physical targets now have pictures in the private build; this includes the 12 missing item-library records. Existing artwork on weapon manuals and cosmetic blueprints can still be shared or promotional. There are no new item IDs or save format changes.

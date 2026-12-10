@@ -5,6 +5,7 @@ import {additionalLootArt} from './artwork-data.mjs';
 import {fieldUpgradeData} from './field-upgrade-data.mjs';
 import {fieldBoxArtwork,type FieldBoxCrop} from './field-box-artwork.mjs';
 import {reloadedRecipes,revisedBoxRecipes} from './reloaded-data.mjs';
+import {localItemArt} from './local-item-art.mjs';
 export const categories = ['Upgrades','Consumables','Plate Carriers','Backpacks','Tacticals','Lethals','Field Upgrades','Fire Support','Gear','Ingredients'] as const;
 export type Category = typeof categories[number];
 export type Costs = Record<string,number>;
@@ -39,6 +40,7 @@ export function installedLootArt(files:readonly string[]):Record<string,ArtAsset
  const local=new Set(files);
  return {
   ...Object.fromEntries(Object.entries(referenceArt).filter(([,asset])=>local.has(asset.file))),
-  ...Object.fromEntries(Object.entries(art).filter(([,asset])=>asset.verified!==false&&local.has(asset.file)))
+  ...Object.fromEntries(Object.entries(art).filter(([,asset])=>asset.verified!==false&&local.has(asset.file))),
+  ...Object.fromEntries(Object.entries(localItemArt).filter(([,asset])=>local.has(asset.file)))
  };
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {recipes,referenceArt,installedLootArt} from '../dist/renderer/catalog.mjs';
-import {getCatalogEntry,filterCatalog} from '../dist/renderer/acquisition.mjs';
+import {getCatalogEntry,filterCatalog,catalogEntries,catalogMaterials} from '../dist/renderer/acquisition.mjs';
 import {chooseRecipe,emptyState,raidTargets,recipeTotals,parseBackup,serialize} from '../dist/renderer/core.mjs';
 import {installedImageFiles} from '../dist/renderer/asset-status.mjs';
 
@@ -65,4 +65,23 @@ test('loot renders existing game art first and uses bundled fallbacks without we
  assert.equal(installedLootArt(['season-cipher-ledger.png'])['Cipher Code Ledger'].file,'season-cipher-ledger.png');
  assert.equal(installedLootArt(['season-field-box.png'])['Medical Box'].file,'season-field-box.png');
  assert.ok(installedLootArt(['season-field-box.png','field-upgrade-boxes-owner-screenshot.png'])['Medical Box'].crop);
+});
+
+test('private artwork clears physical and library gaps without changing the no-art fallback',()=>{
+ const fallback=installedLootArt(['season-cipher-ledger.png','owner-foreign-intelligence-targets.png']);
+ assert.equal(fallback['Cipher Code Ledger'].file,'season-cipher-ledger.png');
+ assert.equal(fallback['Foreign Intelligence Targets'].file,'owner-foreign-intelligence-targets.png');
+ const art=installedLootArt(installedImageFiles);
+ if(!installedImageFiles.includes('local-game-cipher-code-ledger.png'))return;
+ assert.equal(art['Cipher Code Ledger'].file,'local-game-cipher-code-ledger.png');
+ assert.equal(art['Foreign Intelligence Targets'].file,'local-game-foreign-intelligence-targets.webp');
+ assert.equal(art['Military Composites'].file,'local-game-military-composites.webp');
+ assert.deepEqual(catalogMaterials.filter(name=>name!=='DMZ Cash'&&!art[name]),[]);
+ assert.deepEqual(catalogEntries.filter(e=>!e.image||!installedImageFiles.includes(e.image)),[]);
+});
+test('Bank VIII and MIA III add 15 intelligence targets, then restore 10 when MIA III is removed',()=>{
+ const bank=chooseRecipe(emptyState(),'bank-8',1);
+ const both=chooseRecipe(bank,'mia-3',1);
+ assert.deepEqual(raidTargets(both),{'Cipher Code Ledger':10,'Foreign Intelligence Targets':15,'W.M.D. Manifest':5,'Power Regulator':10,'Comms Module':10});
+ assert.deepEqual(raidTargets(chooseRecipe(both,'mia-3',0)),raidTargets(bank));
 });

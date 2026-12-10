@@ -2,6 +2,8 @@ import {recipes,materials,type Costs} from './catalog.mjs';
 import {sortedNames} from './ordering.mjs';
 import {acquisitionData,printerUnlockData} from './acquisition-data.mjs';
 import {catalogArtwork} from './artwork-data.mjs';
+import {localItemArt} from './local-item-art.mjs';
+import {installedImageFiles} from './asset-status.mjs';
 import {seasonalLoot,seasonalItemImages} from './reloaded-data.mjs';
 import {fieldBoxArtwork,type FieldBoxCrop} from './field-box-artwork.mjs';
 
@@ -47,6 +49,8 @@ const printerEntries:CatalogEntry[]=recipes.map(recipe=>{
   outputQuantity:recipe.outputPerCraft||1,note:recipe.category==='Upgrades'?'One permanent tier per family; earlier tiers must already be owned.':undefined}]
 };});
 export const catalogEntries:CatalogEntry[]=[...printerEntries,...acquisitionData,seasonalLoot].map(entry=>{
+ const local=entry.kind==='item'?localItemArt[entry.name]:undefined;
+ if(local&&installedImageFiles.includes(local.file))return {...entry,image:local.file,imageLabel:local.label,imageCredit:local.credit,imageSource:local.sourcePage,imageRights:'Third-party game artwork. No affirmative redistribution license established.'};
  const original=seasonalItemImages[entry.id]||entry.image;
  if(original?.startsWith('season-'))return {...entry,image:original,imageLabel:'Original reference icon (not an in-game image)',imageCredit:'DMZ Raid Board',imageRights:'Original app artwork. Not a game asset.'};
  const image=fieldBoxArtwork[entry.id]||catalogArtwork[entry.id];
