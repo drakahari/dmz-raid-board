@@ -4,7 +4,7 @@ import {sortedNames} from './ordering.mjs';
 import {additionalLootArt} from './artwork-data.mjs';
 import {fieldUpgradeData} from './field-upgrade-data.mjs';
 import {fieldBoxArtwork,type FieldBoxCrop} from './field-box-artwork.mjs';
-import {reloadedRecipes,revisedBoxRecipes} from './reloaded-data.mjs';
+import {reloadedRecipes,revisedBoxRecipes,lateBankItemIcons} from './reloaded-data.mjs';
 import {localItemArt} from './local-item-art.mjs';
 export const categories = ['Upgrades','Consumables','Plate Carriers','Backpacks','Tacticals','Lethals','Field Upgrades','Fire Support','Gear','Ingredients'] as const;
 export type Category = typeof categories[number];
@@ -30,6 +30,7 @@ export const art:Record<string,ArtAsset>={...materialArt,...additionalLootArt,..
 
 // Project-created fallbacks are not game art. Never override a bundled, verified game image.
 export const referenceArt:Record<string,ArtAsset>={
+ ...Object.fromEntries(Object.entries(lateBankItemIcons).map(([name,file])=>[name,{file,rarity:'unknown'}])),
  'W.M.D. Manifest':{file:'season-manifest.png',rarity:'unknown'},
  'Seasonal Contraband':{file:'season-gift.png',rarity:'rare'},
  'Foreign Intelligence Targets':{file:'season-intelligence.png',rarity:'unknown'},

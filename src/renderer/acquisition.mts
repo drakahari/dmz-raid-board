@@ -4,7 +4,7 @@ import {acquisitionData,printerUnlockData} from './acquisition-data.mjs';
 import {catalogArtwork} from './artwork-data.mjs';
 import {localItemArt} from './local-item-art.mjs';
 import {installedImageFiles} from './asset-status.mjs';
-import {seasonalLoot,seasonalItemImages} from './reloaded-data.mjs';
+import {seasonalLoot,seasonalItemImages,lateBankLoot,lateBankItemIcons} from './reloaded-data.mjs';
 import {fieldBoxArtwork,type FieldBoxCrop} from './field-box-artwork.mjs';
 
 export type CatalogKind='printer-recipe'|'weapon-manual'|'cosmetic-blueprint'|'item';
@@ -48,10 +48,10 @@ const printerEntries:CatalogEntry[]=recipes.map(recipe=>{
   location:recipe.printerLocation||'FOB 3D Printer',unlock:overlay?.unlock||recipe.requires,unlockChecked:overlay?.checked,unlockStatus:overlay?.status,requirements:recipe.costs,recipeId:recipe.id,
   outputQuantity:recipe.outputPerCraft||1,note:recipe.category==='Upgrades'?'One permanent tier per family; earlier tiers must already be owned.':undefined}]
 };});
-export const catalogEntries:CatalogEntry[]=[...printerEntries,...acquisitionData,seasonalLoot].map(entry=>{
+export const catalogEntries:CatalogEntry[]=[...printerEntries,...acquisitionData,seasonalLoot,...lateBankLoot].map(entry=>{
  const local=entry.kind==='item'?localItemArt[entry.name]:undefined;
  if(local&&installedImageFiles.includes(local.file))return {...entry,image:local.file,imageLabel:local.label,imageCredit:local.credit,imageSource:local.sourcePage,imageRights:'Third-party game artwork. No affirmative redistribution license established.'};
- const original=seasonalItemImages[entry.id]||entry.image;
+ const original=seasonalItemImages[entry.id]||(entry.kind==='item'?lateBankItemIcons[entry.name]:undefined)||entry.image;
  if(original?.startsWith('season-'))return {...entry,image:original,imageLabel:'Original reference icon (not an in-game image)',imageCredit:'DMZ Raid Board',imageRights:'Original app artwork. Not a game asset.'};
  const image=fieldBoxArtwork[entry.id]||catalogArtwork[entry.id];
  return image?{...entry,image:image.file,imageLabel:image.label,imageCredit:image.credit,imageSource:image.sourcePage,imageRights:image.rights,...('crop' in image?{imageCrop:image.crop}:{})}:entry;

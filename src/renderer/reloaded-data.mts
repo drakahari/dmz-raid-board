@@ -23,6 +23,36 @@ export const revisedBoxRecipes:Partial<Record<string,Recipe>>=Object.fromEntries
  seasonRecipe('hazmat-box','Hazmat Box','Field Upgrades',{Synthetics:120,'Alloyed Plating':1,'Nylon Cloth':4},'3D Printer; station not verified','field-box',index,'Complete DMZ Orders; verify your unlock.'),
  seasonRecipe('utility-box','Utility Box','Field Upgrades',{'Nano-Structured Alloy':1,'Comms Module':2,'Printed Circuit Board':6},'3D Printer; station not verified','field-box')
 ].map(row=>[row.id,row]));
+const lateBankChecked='2026-12-14';
+const lateBankSources=[
+ 'https://nomaddmzhub.com/upgrades/bank-upgrade/',
+ 'https://dmz.cris.ventures/fob-upgrades/bank/',
+ 'https://mobaaura.com/mw4/dmz/fob/'
+].map(url=>({url,checked:lateBankChecked}));
+const lateBank=(tier:number,roman:string,previous:string,cap:string,icon:string,costs:NonNullable<Recipe['costs']>,cashKnown:boolean):Recipe=>({
+ id:'bank-'+tier,name:'Bank Upgrade '+roman,category:'Upgrades',family:'bank',tier,costs:{'DMZ Cash':500000,...costs},
+ source:lateBankSources[0].url,sources:lateBankSources,checked:lateBankChecked,season:'season-1-reloaded',
+ printerLocation:fob,image:'season-bank-'+icon+'.png',requires:'Bank Upgrade '+previous+' already owned (reported).',
+ effect:'Raises bank capacity to '+cap+'.',status:tier<=10?'Cash corroborated by a player; materials and cap community-reported':'Community-reported; not verified in game',
+ note:'Reported bank cap: '+cap+'. '+(cashKnown?(tier<=10?'Player-corroborated cash cost: $500,000.':'Reported cash cost: $500,000.'):'Planning estimate: $500,000 (cash cost unconfirmed in game). The checklist tracks materials only.')
+});
+export const lateBankItemIcons:Record<string,string>={
+ 'Sanctioned Assassination List':'season-bank-list.png','Gold Bar':'season-bank-bar.png','Gold Skull':'season-bank-skull.png',
+ 'Irradiated Container':'season-bank-container.png','Fulton Drop Marker':'season-bank-marker.png',
+ 'Reactor DRC Locker Key':'season-bank-reactor.png','Shopping DRC Locker Key':'season-bank-shopping.png',
+ 'Air Base DRC Weapons Locker Key':'season-bank-airbase.png','Door Breacher Charge':'season-bank-breacher.png'
+};
+export const lateBankLoot:CatalogEntry[]=[
+ ['Irradiated Container','irradiated-container','Valuables'],
+ ['Reactor DRC Locker Key','reactor-drc-locker-key','Keys'],
+ ['Shopping DRC Locker Key','shopping-drc-locker-key','Keys'],
+ ['Air Base DRC Weapons Locker Key','air-base-drc-weapons-locker-key','Keys']
+].map(([name,id,category])=>({
+ id:'item-'+id,name,category,kind:'item',season:'season-1-reloaded',isLoot:true,
+ description:'Community-reported Bank upgrade material. Check the in-game item name and printer card.',image:lateBankItemIcons[name],
+ sources:lateBankSources,checked:lateBankChecked,status:'Community-reported; not verified in game',
+ routes:[{id:'bank-loot',method:'loot',label:'Collect and extract this item',requirements:null}]
+}));
 export const reloadedRecipes:Recipe[]=[
  {
   id:'bank-7',name:'Bank Upgrade VII',category:'Upgrades',family:'bank',tier:7,
@@ -42,6 +72,11 @@ export const reloadedRecipes:Recipe[]=[
   requires:'Bank Upgrade VII already owned (reported).',effect:'Raises bank capacity to $50,000,000.',
   ownerVerification:{date:'2026-12-10',evidence:'Player-provided in-game Bank Upgrade VIII recipe card.',cashRequired:500000,scope:'Required cash, both loot names and quantities, and bank capacity shown on the card.'}
  },
+ lateBank(9,'IX','VIII','$100 million','nine',{'DMZ Cash':500000,'Sanctioned Assassination List':10},true),
+ lateBank(10,'X','IX','$250 million','ten',{'DMZ Cash':500000,'Gold Bar':10},true),
+ lateBank(11,'XI','X','$500 million','eleven',{'DMZ Cash':500000,'Gold Skull':10},true),
+ lateBank(12,'XII','XI','$1 billion','twelve',{'Gold Bar':20,'Gold Skull':20,'Irradiated Container':3,'Fulton Drop Marker':3},false),
+ lateBank(13,'XIII','XII','$2 billion','thirteen',{'Reactor DRC Locker Key':1,'Shopping DRC Locker Key':1,'Air Base DRC Weapons Locker Key':1,'Door Breacher Charge':5},false),
  seasonRecipe('x01-argonaut-armor','Argonaut Armor (X01)','Fire Support',{'Specter Fabric Sample':1,'Alloyed Plating':2,'High-Tenacity Fibers':5},x01,'armor'),
  seasonRecipe('x01-35-plate-vest','3.5-Plate Armor Vest (X01)','Plate Carriers',{'Specter Fabric Sample':1,'Power Regulator':2,'Structural Alloy':5},x01,'armor'),
  seasonRecipe('x01-blank-keycard','Encodable Blank Keycard (X01)','Gear',{'Printed Circuit Board':6,'Control Units':8},x01,'keycard'),

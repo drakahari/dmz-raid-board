@@ -82,3 +82,5 @@ Confidence remains9 owner-confirmed and111 web-reported entries;120 selectable d
 ## Season 1 research — 6 November 2026
 
 The unified library derives the 120 existing printer/upgrade records and adds 109 sourced acquisition records: 34 Weapon Manuals, 59 cosmetic blueprints and 16 X01 items. See [dated evidence, sources, coverage and gaps](docs/SEASON-1-EVIDENCE.md). Fourteen unlock-only overlays have separate dates from ingredient requirements. Current references disagree on Detonators printing (Chemicals versus Metals); the existing Chemicals plan is retained with a visible conflict notice. No new ingredient requirements were invented. Unknown new recipes and prices cannot create a plan. Existing private artwork remains unchanged; all new records use labeled placeholders because reuse rights remain unresolved. Version-3 player progress is stored separately from the factual catalog.
+
+Bank Upgrade IX–XIII: see the [Reloaded recipe notes](docs/SEASON-1-RELOADED.md#bank-upgrades-ixxiii-5) for counts, source confidence, and original icon coverage.

@@ -85,3 +85,29 @@ test('Bank VIII and MIA III add 15 intelligence targets, then restore 10 when MI
  assert.deepEqual(raidTargets(both),{'Cipher Code Ledger':10,'Foreign Intelligence Targets':15,'W.M.D. Manifest':5,'Power Regulator':10,'Comms Module':10});
  assert.deepEqual(raidTargets(chooseRecipe(both,'mia-3',0)),raidTargets(bank));
 });
+
+test('Bank IX through XIII track reported loot, preserve one tier, and label the late cash planning estimate',()=>{
+ const tiers=[
+  [9,'$100 million',500000,{'Sanctioned Assassination List':10}],
+  [10,'$250 million',500000,{'Gold Bar':10}],
+  [11,'$500 million',500000,{'Gold Skull':10}],
+  [12,'$1 billion',500000,{'Gold Bar':20,'Gold Skull':20,'Irradiated Container':3,'Fulton Drop Marker':3}],
+  [13,'$2 billion',500000,{'Reactor DRC Locker Key':1,'Shopping DRC Locker Key':1,'Air Base DRC Weapons Locker Key':1,'Door Breacher Charge':5}]
+ ];
+ let state=chooseRecipe(emptyState(),'bank-8',1);
+ const art=installedLootArt(installedImageFiles);
+ for(const [tier,cap,cash,loot] of tiers){
+  const id='bank-'+tier,r=recipes.find(r=>r.id===id),entry=getCatalogEntry('printer:'+id);
+  assert.ok(r.effect.includes(cap));
+  assert.equal(r.costs['DMZ Cash'],cash);
+  if(tier>=12)assert.match(r.note,/Planning estimate.*unconfirmed/);
+  assert.ok(r.sources.length>=3);
+  assert.equal(entry.routes[0].recipeId,id);
+  assert.ok(installedImageFiles.includes(r.image));
+  state=chooseRecipe(state,id,1);
+  assert.deepEqual(state.selected,{[id]:1});
+  assert.deepEqual(raidTargets(state),loot);
+  assert.deepEqual(parseBackup(serialize(state)),state);
+  for(const name of Object.keys(loot))assert.ok(art[name],name);
+ }
+});

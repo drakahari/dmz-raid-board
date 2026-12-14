@@ -20,3 +20,17 @@ The raid checklist now prefers the bundled in-game W.M.D. Manifest image and dis
 ## Private item artwork refresh (December 10, 2026)
 - The private Windows candidate carries 21 visually checked item references, including Bank VIII's two materials and the blue Military Composites stack. Original image bytes and source URLs are recorded in ARTWORK-SOURCES.json. Public builds without these files preserve their existing fallbacks.
 - The 18 formerly unpictured physical targets now have pictures in the private build; this includes the 12 missing item-library records. Existing artwork on weapon manuals and cosmetic blueprints can still be shared or promotional. There are no new item IDs or save format changes.
+
+## Bank upgrades IX–XIII (.5)
+
+The FOB 3D Printer recipes below are corroborated by the [NOMADS tier table](https://nomaddmzhub.com/upgrades/bank-upgrade/), [DMZ Hub](https://dmz.cris.ventures/fob-upgrades/bank/), and [MobaAura](https://mobaaura.com/mw4/dmz/fob/), reviewed December 14, 2026. A player who reached two tiers past VIII corroborated the $500,000 charge for IX and X; the remaining facts are community-reported, not official or independently verified in game.
+
+| Tier | New capacity | Cash | Raid Checklist materials |
+| --- | ---: | ---: | --- |
+| IX | $100 million | $500,000 | 10 Sanctioned Assassination List |
+| X | $250 million | $500,000 | 10 Gold Bar |
+| XI | $500 million | $500,000 | 10 Gold Skull |
+| XII | $1 billion | $500,000 planning estimate | 20 Gold Bar, 20 Gold Skull, 3 Irradiated Container, 3 Fulton Drop Marker |
+| XIII | $2 billion | $500,000 planning estimate | 1 each: Reactor DRC Locker Key, Shopping DRC Locker Key and Air Base DRC Weapons Locker Key; 5 Door Breacher Charge |
+
+Cash stays off the Raid Checklist. Selecting a Bank tier replaces the previous tier as a planning goal; the app does not assume you own its prerequisite. For XII and XIII, $500,000 is an app planning estimate requested by the project owner, not a verified in-game charge. The new tier and material art is original reference artwork, not in-game imagery or extracted assets.
